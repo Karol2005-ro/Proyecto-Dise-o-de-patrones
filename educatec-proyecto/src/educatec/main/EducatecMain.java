@@ -1,18 +1,19 @@
+
 package educatec.main;
 
 import educatec.datos.SQLite.AlumnoDAOSQLite;
+import educatec.datos.SQLite.CarreraDAOSQLite;
+import educatec.datos.SQLite.CursoDAOSQLite;
+import educatec.datos.SQLite.InicializadorSQLite;
+import educatec.datos.SQLite.MatriculaDAOSQLite;
+import educatec.datos.SQLite.NotaDAOSQLite;
+import educatec.datos.SQLite.PagoDAOSQLite;
 import educatec.datos.dao.IAlumnoDAO;
 import educatec.datos.dao.ICarreraDAO;
 import educatec.datos.dao.ICursoDAO;
 import educatec.datos.dao.IMatriculaDAO;
 import educatec.datos.dao.INotaDAO;
 import educatec.datos.dao.IPagoDAO;
-import educatec.datos.impl.AlumnoDAOMemoria;
-import educatec.datos.impl.CarreraDAOMemoria;
-import educatec.datos.impl.CursoDAOMemoria;
-import educatec.datos.impl.MatriculaDAOMemoria;
-import educatec.datos.impl.NotaDAOMemoria;
-import educatec.datos.impl.PagoDAOMemoria;
 import educatec.modelo.enums.Escala;
 import educatec.negocio.controlador.AlumnoController;
 import educatec.negocio.controlador.Controladores;
@@ -59,14 +60,14 @@ import educatec.negocio.validacion.ValidadorCupos;
 import educatec.negocio.validacion.ValidadorDeudas;
 import educatec.negocio.validacion.ValidadorPrerrequisitos;
 import educatec.presentacion.frame.LoginFrame;
-
+import java.awt.Font;
+import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import java.awt.Font;
-import java.util.List;
 
 public final class EducatecMain {
+
     private static final int CUPO_MAXIMO_POR_CURSO = 30;
 
     private EducatecMain() {
@@ -76,22 +77,35 @@ public final class EducatecMain {
         SwingUtilities.invokeLater(() -> {
             try {
                 configurarApariencia();
+
                 Controladores controladores = ensamblar();
+
                 new LoginFrame(controladores).setVisible(true);
+
             } catch (RuntimeException ex) {
-                JOptionPane.showMessageDialog(null, "No se pudo iniciar la aplicación: " + ex.getMessage(),
-                        "EducaTec", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(
+                        null,
+                        "No se pudo iniciar la aplicación: " + ex.getMessage(),
+                        "EducaTec",
+                        JOptionPane.ERROR_MESSAGE
+                );
             }
         });
     }
 
     private static void configurarApariencia() {
         try {
-            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+            UIManager.setLookAndFeel(
+                    UIManager.getCrossPlatformLookAndFeelClassName()
+            );
         } catch (Exception ignorada) {
-            System.err.println("Se usará la apariencia por defecto.");
+            System.err.println(
+                    "Se usará la apariencia por defecto."
+            );
         }
+
         Font fuente = new Font("SansSerif", Font.PLAIN, 13);
+
         for (Object clave : UIManager.getDefaults().keySet()) {
             if (clave.toString().endsWith(".font")) {
                 UIManager.put(clave, fuente);
@@ -100,55 +114,134 @@ public final class EducatecMain {
     }
 
     private static Controladores ensamblar() {
-        IAlumnoDAO alumnoDAO = new AlumnoDAOMemoria();
-        ICarreraDAO carreraDAO = new CarreraDAOMemoria();
-        ICursoDAO cursoDAO = new CursoDAOMemoria();
-        IMatriculaDAO matriculaDAO = new MatriculaDAOMemoria();
-        INotaDAO notaDAO = new NotaDAOMemoria();
-        IPagoDAO pagoDAO = new PagoDAOMemoria();
-        CargadorDatosPrueba.cargarCatalogos(carreraDAO, cursoDAO, alumnoDAO);
+
+        // Verificar que existan las tablas de la base de datos
+        InicializadorSQLite.inicializar();
+
+        // Conectar los DAO con SQLite
+        IAlumnoDAO alumnoDAO = new AlumnoDAOSQLite();
+        ICarreraDAO carreraDAO = new CarreraDAOSQLite();
+        ICursoDAO cursoDAO = new CursoDAOSQLite();
+        IMatriculaDAO matriculaDAO = new MatriculaDAOSQLite();
+        INotaDAO notaDAO = new NotaDAOSQLite();
+        IPagoDAO pagoDAO = new PagoDAOSQLite();
 
         ContextoPension contextoPension = new ContextoPension();
-        contextoPension.registrar(Escala.SOCIOECONOMICA, new EstrategiaEscalaSocioeconomica());
-        contextoPension.registrar(Escala.BECA_EXCELENCIA, new EstrategiaBecaExcelencia());
-        contextoPension.registrar(Escala.DESCUENTO_HERMANOS, new EstrategiaDescuentoHermanos());
+
+        contextoPension.registrar(
+                Escala.SOCIOECONOMICA,
+                new EstrategiaEscalaSocioeconomica()
+        );
+
+        contextoPension.registrar(
+                Escala.BECA_EXCELENCIA,
+                new EstrategiaBecaExcelencia()
+        );
+
+        contextoPension.registrar(
+                Escala.DESCUENTO_HERMANOS,
+                new EstrategiaDescuentoHermanos()
+        );
 
         MatriculaFacade facade = new MatriculaFacade(
-                new ValidadorPrerrequisitos(matriculaDAO, notaDAO, cursoDAO),
-                new ValidadorCupos(matriculaDAO, CUPO_MAXIMO_POR_CURSO),
+                new ValidadorPrerrequisitos(
+                        matriculaDAO, notaDAO, cursoDAO
+                ),
+                new ValidadorCupos(
+                        matriculaDAO, CUPO_MAXIMO_POR_CURSO
+                ),
                 new ValidadorDeudas(matriculaDAO),
-                contextoPension, matriculaDAO);
+                contextoPension,
+                matriculaDAO
+        );
 
-        ServicioPagoBanco pasarela = new PagoBancoAdapter(new BancoExternoAPI());
+        ServicioPagoBanco pasarela =
+                new PagoBancoAdapter(new BancoExternoAPI());
 
-        BandejaNotificaciones bandeja = new BandejaNotificaciones();
-        SujetoRegistroNota sujeto = new SujetoRegistroNota();
+        BandejaNotificaciones bandeja =
+                new BandejaNotificaciones();
+
+        SujetoRegistroNota sujeto =
+                new SujetoRegistroNota();
+
         sujeto.registrar(new ObservadorAlumno(bandeja));
         sujeto.registrar(new ObservadorApoderado(bandeja));
 
-        ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacionImpl(CargadorDatosPrueba.usuarios());
-        ServicioCarrera servicioCarrera = new ServicioCarreraImpl(carreraDAO);
-        ServicioAlumno servicioAlumno = new ServicioAlumnoImpl(alumnoDAO, carreraDAO, matriculaDAO);
-        ServicioCurso servicioCurso = new ServicioCursoImpl(cursoDAO, carreraDAO, matriculaDAO);
-        ServicioMatricula servicioMatricula = new ServicioMatriculaImpl(alumnoDAO, cursoDAO, matriculaDAO,
-                notaDAO, pagoDAO, facade, pasarela);
-        ServicioNotas servicioNotas = new ServicioNotasImpl(notaDAO, matriculaDAO, alumnoDAO, cursoDAO,
-                sujeto, bandeja, servicioMatricula);
-        ServicioPension servicioPension = new ServicioPensionImpl(alumnoDAO, contextoPension);
-        ServicioDocumentos servicioDocumentos = new ServicioDocumentosImpl(alumnoDAO, carreraDAO, cursoDAO,
-                matriculaDAO, List.of(new FabricaPresencial(), new FabricaDistancia()));
-        ServicioMalla servicioMalla = new ServicioMallaImpl(carreraDAO, cursoDAO);
+        ServicioAutenticacion servicioAutenticacion =
+                new ServicioAutenticacionImpl(
+                        CargadorDatosPrueba.usuarios()
+                );
 
-        CargadorDatosPrueba.cargarMatriculaDemo(servicioMatricula);
+        ServicioCarrera servicioCarrera =
+                new ServicioCarreraImpl(carreraDAO);
+
+        ServicioAlumno servicioAlumno =
+                new ServicioAlumnoImpl(
+                        alumnoDAO, carreraDAO, matriculaDAO
+                );
+
+        ServicioCurso servicioCurso =
+                new ServicioCursoImpl(
+                        cursoDAO, carreraDAO, matriculaDAO
+                );
+
+        ServicioMatricula servicioMatricula =
+                new ServicioMatriculaImpl(
+                        alumnoDAO,
+                        cursoDAO,
+                        matriculaDAO,
+                        notaDAO,
+                        pagoDAO,
+                        facade,
+                        pasarela
+                );
+
+        ServicioNotas servicioNotas =
+                new ServicioNotasImpl(
+                        notaDAO,
+                        matriculaDAO,
+                        alumnoDAO,
+                        cursoDAO,
+                        sujeto,
+                        bandeja,
+                        servicioMatricula
+                );
+
+        ServicioPension servicioPension =
+                new ServicioPensionImpl(
+                        alumnoDAO, contextoPension
+                );
+
+        ServicioDocumentos servicioDocumentos =
+                new ServicioDocumentosImpl(
+                        alumnoDAO,
+                        carreraDAO,
+                        cursoDAO,
+                        matriculaDAO,
+                        List.of(
+                                new FabricaPresencial(),
+                                new FabricaDistancia()
+                        )
+                );
+
+        ServicioMalla servicioMalla =
+                new ServicioMallaImpl(carreraDAO, cursoDAO);
 
         return new Controladores(
                 new SesionController(servicioAutenticacion),
                 new AlumnoController(servicioAlumno, servicioCarrera),
                 new CursoController(servicioCurso, servicioCarrera),
-                new MatriculaController(servicioMatricula, servicioAlumno, servicioCurso),
+                new MatriculaController(
+                        servicioMatricula,
+                        servicioAlumno,
+                        servicioCurso
+                ),
                 new NotasController(servicioNotas),
                 new PensionController(servicioPension),
-                new DocumentosController(servicioDocumentos, servicioAlumno),
-                new MallaController(servicioMalla));
+                new DocumentosController(
+                        servicioDocumentos, servicioAlumno
+                ),
+                new MallaController(servicioMalla)
+        );
     }
 }

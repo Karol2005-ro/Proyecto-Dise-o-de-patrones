@@ -31,8 +31,8 @@ public class NotaDAOSQLite implements INotaDAO {
 
             return Optional.empty();
 
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al buscar nota", e);
+        } catch (SQLException ex) {
+            throw new RuntimeException("Error al buscar nota", ex);
         }
     }
 
@@ -51,18 +51,18 @@ public class NotaDAOSQLite implements INotaDAO {
 
             return notas;
 
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al listar notas", e);
+        } catch (SQLException ex) {
+            throw new RuntimeException("Error al listar notas", ex);
         }
     }
 
     @Override
     public Nota registrar(Nota nota) {
-        String sql = """
-            INSERT INTO Nota
-            (id_matricula, id_curso, calificacion, evaluacion_tipo)
-            VALUES (?, ?, ?, ?)
-            """;
+        String sql = "INSERT INTO Nota "
+                + "(id_matricula, id_curso, calificacion, "
+                + "evaluacion_tipo, id_alumno) "
+                + "SELECT ?, ?, ?, ?, id_alumno "
+                + "FROM Matricula WHERE id = ?";
 
         try (Connection con = ConexionSQLite.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -71,8 +71,12 @@ public class NotaDAOSQLite implements INotaDAO {
             ps.setInt(2, nota.getIdCurso());
             ps.setDouble(3, nota.getCalificacion());
             ps.setString(4, nota.getEvaluacionTipo().name());
+            ps.setInt(5, nota.getIdMatricula());
 
-            ps.executeUpdate();
+            if (ps.executeUpdate() == 0) {
+                throw new IllegalArgumentException(
+                        "No existe la matrícula indicada.");
+            }
 
             try (PreparedStatement consulta =
                          con.prepareStatement("SELECT last_insert_rowid()");
@@ -85,15 +89,16 @@ public class NotaDAOSQLite implements INotaDAO {
 
             return nota;
 
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al registrar nota", e);
+        } catch (SQLException ex) {
+            throw new RuntimeException("Error al registrar nota", ex);
         }
     }
 
     @Override
     public List<Nota> listarPorMatricula(int idMatricula) {
         List<Nota> notas = new ArrayList<>();
-        String sql = "SELECT * FROM Nota WHERE id_matricula = ? ORDER BY id";
+        String sql = "SELECT * FROM Nota "
+                + "WHERE id_matricula = ? ORDER BY id";
 
         try (Connection con = ConexionSQLite.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -108,9 +113,9 @@ public class NotaDAOSQLite implements INotaDAO {
 
             return notas;
 
-        } catch (SQLException e) {
+        } catch (SQLException ex) {
             throw new RuntimeException(
-                    "Error al listar notas por matrícula", e);
+                    "Error al listar notas por matrícula", ex);
         }
     }
 
@@ -120,7 +125,8 @@ public class NotaDAOSQLite implements INotaDAO {
                 rs.getInt("id_matricula"),
                 rs.getInt("id_curso"),
                 rs.getDouble("calificacion"),
-                TipoEvaluacion.valueOf(rs.getString("evaluacion_tipo"))
+                TipoEvaluacion.valueOf(
+                        rs.getString("evaluacion_tipo"))
         );
     }
 }
