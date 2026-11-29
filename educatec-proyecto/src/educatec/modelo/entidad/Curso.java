@@ -13,7 +13,7 @@ public class Curso {
     }
 
     public Curso(int id, String codigo, String nombre, int creditos, int horasLectivas,
-                 int idCarrera, String codigoPrerrequisito) {
+        int idCarrera, String codigoPrerrequisito) {
         this.id = id;
         this.codigo = codigo;
         this.nombre = nombre;

@@ -19,7 +19,7 @@ public class Matricula {
     }
 
     public Matricula(int id, int idAlumno, String periodoAcademico, LocalDate fechaMatricula,
-                     double montoTotal, EstadoMatricula estado) {
+        double montoTotal, EstadoMatricula estado) {
         this.id = id;
         this.idAlumno = idAlumno;
         this.periodoAcademico = periodoAcademico;
