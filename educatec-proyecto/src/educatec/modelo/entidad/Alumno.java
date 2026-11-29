@@ -17,7 +17,7 @@ public class Alumno {
     }
 
     public Alumno(int id, String dni, String nombres, String apellidos, String email,
-                  ModalidadAlumno modalidad, Escala escalaPension, int idCarrera) {
+        ModalidadAlumno modalidad, Escala escalaPension, int idCarrera) {
         this.id = id;
         this.dni = dni;
         this.nombres = nombres;
