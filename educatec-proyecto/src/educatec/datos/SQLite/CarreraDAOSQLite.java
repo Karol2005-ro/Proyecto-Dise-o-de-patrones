@@ -1,8 +1,6 @@
 
 package educatec.datos.SQLite;
 
-import educatec.datos.dao.ICarreraDAO;
-import educatec.modelo.entidad.Carrera;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -10,6 +8,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import educatec.datos.dao.ICarreraDAO;
+import educatec.modelo.entidad.Carrera;
 
 public class CarreraDAOSQLite implements ICarreraDAO {
 
