@@ -22,6 +22,7 @@ public class Nota {
         this.idCurso = idCurso;
         this.calificacion = calificacion;
         this.evaluacionTipo = evaluacionTipo;
+        // en la base de datos estoy añadiendo id_alumno porque de nada te sirve guardar la nota si no sabes a quien pertenece...
     }
 
     public int getId() { return id; }

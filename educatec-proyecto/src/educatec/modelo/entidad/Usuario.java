@@ -16,6 +16,7 @@ public class Usuario {
         this.id = id;
         this.username = username;
         this.password = password;
+        // password en texto plano, sin cifrado, sin sal y sin hash?????
         this.nombre = nombre;
         this.rol = rol;
     }
