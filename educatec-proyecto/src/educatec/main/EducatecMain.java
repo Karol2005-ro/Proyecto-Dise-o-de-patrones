@@ -100,7 +100,7 @@ public final class EducatecMain {
     }
 
     private static Controladores ensamblar() {
-        IAlumnoDAO alumnoDAO = new AlumnoDAOSQLite();
+        IAlumnoDAO alumnoDAO = new AlumnoDAOMemoria();
         ICarreraDAO carreraDAO = new CarreraDAOMemoria();
         ICursoDAO cursoDAO = new CursoDAOMemoria();
         IMatriculaDAO matriculaDAO = new MatriculaDAOMemoria();
