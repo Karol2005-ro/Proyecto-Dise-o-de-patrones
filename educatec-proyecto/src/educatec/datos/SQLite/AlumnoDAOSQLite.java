@@ -1,4 +1,3 @@
-
 package educatec.datos.SQLite;
 
 import educatec.datos.dao.IAlumnoDAO;
@@ -16,251 +15,187 @@ import java.util.Optional;
 
 public class AlumnoDAOSQLite implements IAlumnoDAO {
 
-    // BUSCAR POR ID
+    private static final String SQL_LISTAR =
+            "SELECT * FROM Alumno ORDER BY apellidos, nombres";
+
+    private static final String SQL_BUSCAR =
+            "SELECT * FROM Alumno " +
+            "WHERE dni LIKE ? " +
+            "OR nombres LIKE ? " +
+            "OR apellidos LIKE ? " +
+            "OR email LIKE ? " +
+            "ORDER BY apellidos, nombres";
+
+    private static final String SQL_BUSCAR_POR_ID =
+            "SELECT * FROM Alumno WHERE id = ?";
+
+    private static final String SQL_BUSCAR_POR_DNI =
+            "SELECT * FROM Alumno WHERE dni = ?";
+
+    private static final String SQL_INSERTAR =
+            "INSERT INTO Alumno " +
+            "(dni, nombres, apellidos, email, modalidad, escala_pension, id_carrera) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+    private static final String SQL_ACTUALIZAR =
+            "UPDATE Alumno SET " +
+            "dni = ?, " +
+            "nombres = ?, " +
+            "apellidos = ?, " +
+            "email = ?, " +
+            "modalidad = ?, " +
+            "escala_pension = ?, " +
+            "id_carrera = ? " +
+            "WHERE id = ?";
+
+    private static final String SQL_ELIMINAR =
+            "DELETE FROM Alumno WHERE id = ?";
+
     @Override
     public Optional<Alumno> buscarPorId(int id) {
-
-        String sql = """
-            SELECT *
-            FROM Alumno
-            WHERE id = ?
-        """;
-
-        try (Connection con = ConexionSQLite.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection conexion = ConexionSQLite.obtenerConexion();
+             PreparedStatement ps = conexion.prepareStatement(SQL_BUSCAR_POR_ID)) {
 
             ps.setInt(1, id);
 
             try (ResultSet rs = ps.executeQuery()) {
-
                 if (rs.next()) {
                     return Optional.of(mapearAlumno(rs));
                 }
             }
 
-            return Optional.empty();
-
         } catch (SQLException ex) {
-            throw error("buscar alumno por ID", ex);
+            throw new RuntimeException(
+                    "Error al buscar alumno por ID: " + ex.getMessage(), ex);
         }
+
+        return Optional.empty();
     }
 
-    // LISTAR TODOS
-    @Override
-    public List<Alumno> listarTodos() {
-
-        List<Alumno> alumnos = new ArrayList<>();
-
-        String sql = """
-            SELECT *
-            FROM Alumno
-            ORDER BY id
-        """;
-
-        try (Connection con = ConexionSQLite.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                alumnos.add(mapearAlumno(rs));
-            }
-
-            return alumnos;
-
-        } catch (SQLException ex) {
-            throw error("listar alumnos", ex);
-        }
-    }
-
-    // INSERTAR
-    @Override
-    public Alumno insertar(Alumno entidad) {
-
-        String sql = """
-            INSERT INTO Alumno (
-                dni,
-                nombres,
-                apellidos,
-                email,
-                modalidad,
-                escala_pension,
-                id_carrera
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """;
-
-        try (Connection con = ConexionSQLite.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setString(1, entidad.getDni());
-            ps.setString(2, entidad.getNombres());
-            ps.setString(3, entidad.getApellidos());
-
-            if (entidad.getEmail() == null) {
-                ps.setNull(4, java.sql.Types.VARCHAR);
-            } else {
-                ps.setString(4, entidad.getEmail());
-            }
-
-            ps.setString(5, entidad.getModalidad().name());
-            ps.setString(6, entidad.getEscalaPension().name());
-
-            // En el esquema proporcionado id_carrera es TEXT.
-            ps.setString(7, String.valueOf(entidad.getIdCarrera()));
-
-            ps.executeUpdate();
-
-            // Obtener el ID generado por SQLite
-            try (PreparedStatement psId =
-                         con.prepareStatement(
-                                 "SELECT last_insert_rowid()");
-                 ResultSet rs = psId.executeQuery()) {
-
-                if (rs.next()) {
-                    entidad.setId(rs.getInt(1));
-                }
-            }
-
-            return entidad;
-
-        } catch (SQLException ex) {
-            throw error("insertar alumno", ex);
-        }
-    }
-
-    // ACTUALIZAR
-    @Override
-    public void actualizar(Alumno entidad) {
-
-        String sql = """
-            UPDATE Alumno
-            SET dni = ?,
-                nombres = ?,
-                apellidos = ?,
-                email = ?,
-                modalidad = ?,
-                escala_pension = ?,
-                id_carrera = ?
-            WHERE id = ?
-        """;
-
-        try (Connection con = ConexionSQLite.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setString(1, entidad.getDni());
-            ps.setString(2, entidad.getNombres());
-            ps.setString(3, entidad.getApellidos());
-
-            if (entidad.getEmail() == null) {
-                ps.setNull(4, java.sql.Types.VARCHAR);
-            } else {
-                ps.setString(4, entidad.getEmail());
-            }
-
-            ps.setString(5, entidad.getModalidad().name());
-            ps.setString(6, entidad.getEscalaPension().name());
-            ps.setString(7, String.valueOf(entidad.getIdCarrera()));
-            ps.setInt(8, entidad.getId());
-
-            int filas = ps.executeUpdate();
-
-            if (filas == 0) {
-                throw new IllegalArgumentException(
-                        "No existe el alumno con ID: "
-                        + entidad.getId()
-                );
-            }
-
-        } catch (SQLException ex) {
-            throw error("actualizar alumno", ex);
-        }
-    }
-
-    // ELIMINAR
-    @Override
-    public void eliminar(int id) {
-
-        String sql = """
-            DELETE FROM Alumno
-            WHERE id = ?
-        """;
-
-        try (Connection con = ConexionSQLite.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setInt(1, id);
-
-            int filas = ps.executeUpdate();
-
-            if (filas == 0) {
-                throw new IllegalArgumentException(
-                        "No existe el alumno con ID: " + id
-                );
-            }
-
-        } catch (SQLException ex) {
-            throw error("eliminar alumno", ex);
-        }
-    }
-
-    // BUSCAR POR DNI
     @Override
     public Optional<Alumno> buscarPorDni(String dni) {
-
-        String sql = """
-            SELECT *
-            FROM Alumno
-            WHERE dni = ?
-        """;
-
-        try (Connection con = ConexionSQLite.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection conexion = ConexionSQLite.obtenerConexion();
+             PreparedStatement ps = conexion.prepareStatement(SQL_BUSCAR_POR_DNI)) {
 
             ps.setString(1, dni);
 
             try (ResultSet rs = ps.executeQuery()) {
-
                 if (rs.next()) {
                     return Optional.of(mapearAlumno(rs));
                 }
             }
 
-            return Optional.empty();
+        } catch (SQLException ex) {
+            throw new RuntimeException(
+                    "Error al buscar alumno por DNI: " + ex.getMessage(), ex);
+        }
+
+        return Optional.empty();
+    }
+
+    @Override
+    public Alumno insertar(Alumno alumno) {
+        try (Connection conexion = ConexionSQLite.obtenerConexion();
+             PreparedStatement ps = conexion.prepareStatement(SQL_INSERTAR)) {
+
+            establecerParametros(ps, alumno);
+
+            ps.executeUpdate();
+
+            // Recuperar el ID autogenerado por SQLite.
+            try (PreparedStatement consulta =
+                         conexion.prepareStatement("SELECT last_insert_rowid()");
+                 ResultSet rs = consulta.executeQuery()) {
+
+                if (rs.next()) {
+                    alumno.setId(rs.getInt(1));
+                }
+            }
+
+            return alumno;
 
         } catch (SQLException ex) {
-            throw error("buscar alumno por DNI", ex);
+            throw new RuntimeException(
+                    "Error al insertar alumno: " + ex.getMessage(), ex);
         }
     }
 
-    // CONVERTIR RESULTSET A ALUMNO
-    private Alumno mapearAlumno(ResultSet rs)
-            throws SQLException {
+    @Override
+    public void actualizar(Alumno alumno) {
+        try (Connection conexion = ConexionSQLite.obtenerConexion();
+             PreparedStatement ps = conexion.prepareStatement(SQL_ACTUALIZAR)) {
 
+            establecerParametros(ps, alumno);
+            ps.setInt(8, alumno.getId());
+
+            ps.executeUpdate();
+
+        } catch (SQLException ex) {
+            throw new RuntimeException(
+                    "Error al actualizar alumno: " + ex.getMessage(), ex);
+        }
+    }
+
+    @Override
+    public void eliminar(int id) {
+        try (Connection conexion = ConexionSQLite.obtenerConexion();
+             PreparedStatement ps = conexion.prepareStatement(SQL_ELIMINAR)) {
+
+            ps.setInt(1, id);
+            ps.executeUpdate();
+
+        } catch (SQLException ex) {
+            throw new RuntimeException(
+                    "Error al eliminar alumno: " + ex.getMessage(), ex);
+        }
+    }
+
+    private void establecerParametros(
+            PreparedStatement ps,
+            Alumno alumno) throws SQLException {
+
+        ps.setString(1, alumno.getDni());
+        ps.setString(2, alumno.getNombres());
+        ps.setString(3, alumno.getApellidos());
+        ps.setString(4, alumno.getEmail());
+
+        ps.setString(5, alumno.getModalidad().name());
+        ps.setString(6, alumno.getEscalaPension().name());
+
+        ps.setInt(7, alumno.getIdCarrera());
+    }
+
+    private Alumno mapearAlumno(ResultSet rs) throws SQLException {
         return new Alumno(
                 rs.getInt("id"),
                 rs.getString("dni"),
                 rs.getString("nombres"),
                 rs.getString("apellidos"),
                 rs.getString("email"),
-                ModalidadAlumno.valueOf(
-                        rs.getString("modalidad")
-                ),
-                Escala.valueOf(
-                        rs.getString("escala_pension")
-                ),
+                ModalidadAlumno.valueOf(rs.getString("modalidad")),
+                Escala.valueOf(rs.getString("escala_pension")),
                 rs.getInt("id_carrera")
         );
     }
 
-    // MANEJO DE ERRORES SQL
-    private IllegalStateException error(
-            String operacion,
-            SQLException ex) {
+    @Override
+    public List<Alumno> listarTodos() {
+        List<Alumno> alumnos = new ArrayList<>();
 
-        return new IllegalStateException(
-                "Error al " + operacion + ": "
-                + ex.getMessage(),
-                ex
-        );
+        try (Connection conexion = ConexionSQLite.obtenerConexion();
+             PreparedStatement ps = conexion.prepareStatement(SQL_LISTAR);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                alumnos.add(mapearAlumno(rs));
+            }
+
+        } catch (SQLException ex) {
+            throw new RuntimeException(
+                    "Error al listar alumnos: " + ex.getMessage(), ex);
+        }
+
+        return alumnos;
     }
 }
+
