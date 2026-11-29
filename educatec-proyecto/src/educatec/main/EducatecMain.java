@@ -1,5 +1,6 @@
 package educatec.main;
 
+import educatec.datos.SQLite.AlumnoDAOSQLite;
 import educatec.datos.dao.IAlumnoDAO;
 import educatec.datos.dao.ICarreraDAO;
 import educatec.datos.dao.ICursoDAO;
@@ -99,7 +100,7 @@ public final class EducatecMain {
     }
 
     private static Controladores ensamblar() {
-        IAlumnoDAO alumnoDAO = new AlumnoDAOMemoria();
+        IAlumnoDAO alumnoDAO = new AlumnoDAOSQLite();
         ICarreraDAO carreraDAO = new CarreraDAOMemoria();
         ICursoDAO cursoDAO = new CursoDAOMemoria();
         IMatriculaDAO matriculaDAO = new MatriculaDAOMemoria();
