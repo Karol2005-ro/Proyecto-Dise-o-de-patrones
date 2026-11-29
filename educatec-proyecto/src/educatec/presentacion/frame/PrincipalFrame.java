@@ -3,7 +3,13 @@ package educatec.presentacion.frame;
 import educatec.negocio.controlador.Controladores;
 import educatec.presentacion.panel.Estilos;
 import educatec.presentacion.panel.Mensajes;
-
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.beans.PropertyVetoException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.JDesktopPane;
 import javax.swing.JFrame;
@@ -14,13 +20,6 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.beans.PropertyVetoException;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.function.Supplier;
 
 public class PrincipalFrame extends JFrame {
     private final Controladores controladores;
