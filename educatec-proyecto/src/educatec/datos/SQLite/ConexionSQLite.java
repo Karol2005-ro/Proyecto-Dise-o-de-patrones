@@ -10,32 +10,89 @@
 
 package educatec.datos.SQLite;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public final class ConexionSQLite {
 
+    private static final Path DIRECTORIO_PROYECTO =
+            Paths.get(System.getProperty("user.dir"))
+                 .toAbsolutePath()
+                 .normalize();
+
+    // ubicacion de fichero
+    private static final Path RUTA_BASE_DATOS =
+            DIRECTORIO_PROYECTO
+                    .resolve("db-educatec")
+                    .resolve("db-sqlite-educatec.db");
+
     private static final String URL =
-        "jdbc:sqlite:educatec.db";
+            "jdbc:sqlite:" + RUTA_BASE_DATOS;
 
-    private ConexionSQLite() {
-    }
+    private ConexionSQLite() {} // NO TOCAR
 
+    // conexion a la db, esto debe usar cada DAO
     public static Connection obtenerConexion()
             throws SQLException {
 
+        verificarArchivoBaseDatos();
+
         Connection conexion =
-            DriverManager.getConnection(URL);
+                DriverManager.getConnection(URL);
 
-        try (var statement =
-                 conexion.createStatement()) {
+        try {
+            configurarConexion(conexion);
+            return conexion;
 
-            statement.execute(
-                "PRAGMA foreign_keys = ON"
+        } catch (SQLException ex) {
+            try {
+                conexion.close();
+            } catch (SQLException errorCierre) {
+                ex.addSuppressed(errorCierre);
+            }
+
+            throw ex;
+        }
+    }
+
+    // apra evitar errores de directorio.
+    private static void verificarArchivoBaseDatos()
+            throws SQLException {
+
+        if (!Files.exists(RUTA_BASE_DATOS)) {
+            throw new SQLException(
+                    "No se encontró la base de datos en: "
+                    + RUTA_BASE_DATOS
             );
         }
 
-        return conexion;
+        if (!Files.isRegularFile(RUTA_BASE_DATOS)) {
+            throw new SQLException(
+                    "La ruta de la base de datos no es un archivo: "
+                    + RUTA_BASE_DATOS
+            );
+        }
+    }
+
+    // opciones para cada conexion
+    private static void configurarConexion(
+            Connection conexion) throws SQLException {
+
+        try (Statement statement =
+                     conexion.createStatement()) {
+
+            statement.execute(
+                    "PRAGMA foreign_keys = ON"
+            );
+        }
+    }
+
+    public static Path obtenerRutaBaseDatos() {
+        return RUTA_BASE_DATOS;
     }
 }
