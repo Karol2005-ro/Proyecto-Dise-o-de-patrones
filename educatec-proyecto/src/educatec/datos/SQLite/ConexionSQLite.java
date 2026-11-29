@@ -3,10 +3,10 @@
 // crear sus propias conexciones, cosa de ademas de insegura es impractica...
 
 // haré algo como:
-// 1. especificar la ubicación del archivo .db.
-// 2. abrir conexiones JDBC.
-// 3. configurar las opciones necesarias de SQLite.
-// 4. centralizar la creación de conexiones.
+// 1. especificar la ubicación del archivo .db.                 (listo)
+// 2. abrir conexiones JDBC.                                    (listo)
+// 3. configurar las opciones necesarias de SQLite.             (listo)
+// 4. centralizar la creación de conexiones.                    (pendiente)
 
 package educatec.datos.SQLite;
 
