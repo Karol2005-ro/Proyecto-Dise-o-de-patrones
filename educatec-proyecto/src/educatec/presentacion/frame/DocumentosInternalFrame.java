@@ -6,7 +6,12 @@ import educatec.negocio.controlador.DocumentosController;
 import educatec.presentacion.panel.Estilos;
 import educatec.presentacion.panel.Mensajes;
 import educatec.presentacion.validacion.ValidadorCamposSwing;
-
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -17,12 +22,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.event.InternalFrameAdapter;
 import javax.swing.event.InternalFrameEvent;
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 
 public class DocumentosInternalFrame extends JInternalFrame {
     private final DocumentosController controller;
@@ -46,8 +45,7 @@ public class DocumentosInternalFrame extends JInternalFrame {
 
     private void construir() {
         JPanel filtros = Estilos.panelTitulado("Datos de emisión");
-        filtros.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 6));
-        cmbAlumno.setFont(Estilos.FUENTE);
+filtros.setLayout(new javax.swing.BoxLayout(filtros, javax.swing.BoxLayout.Y_AXIS));        cmbAlumno.setFont(Estilos.FUENTE);
         cmbAlumno.setPreferredSize(new java.awt.Dimension(320, 28));
         cmbTipo.setFont(Estilos.FUENTE);
         JButton btnEmitir = Estilos.boton("Emitir documento", Estilos.SECUNDARIO);
@@ -55,11 +53,22 @@ public class DocumentosInternalFrame extends JInternalFrame {
         btnEmitir.addActionListener(e -> Mensajes.ejecutar(this, this::emitir));
         btnGuardar.addActionListener(e -> Mensajes.ejecutar(this, this::guardar));
         filtros.add(Estilos.etiqueta("Alumno:"));
-        filtros.add(cmbAlumno);
-        filtros.add(Estilos.etiqueta("Documento:"));
-        filtros.add(cmbTipo);
-        filtros.add(btnEmitir);
-        filtros.add(btnGuardar);
+      JPanel fila1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+fila1.setOpaque(false);
+fila1.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+fila1.add(Estilos.etiqueta("Alumno:"));
+fila1.add(cmbAlumno);
+fila1.add(Estilos.etiqueta("Documento:"));
+fila1.add(cmbTipo);
+
+JPanel fila2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+fila2.setOpaque(false);
+fila2.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+fila2.add(btnEmitir);
+fila2.add(btnGuardar);
+
+filtros.add(fila1);
+filtros.add(fila2);
 
         txtVista.setEditable(false);
         txtVista.setFont(Estilos.MONO);
