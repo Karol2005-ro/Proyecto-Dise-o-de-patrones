@@ -2,8 +2,16 @@
 
 ---
 
+## Como ejecutar:
+
+1. Descargar el proyecto.
+2. Hacer doble click en **RUN.cmd**.
+
+> Tambien se puede usar **educatec-proyecto.jar** con el comando `javaw -jar ./educatec-proyecto.jar`.  
+
+---
+
 ## Distribucion del trabajo:
-La distribución será la siguiente:
 
 ### 1. KAROLAY
 
@@ -73,207 +81,249 @@ Debe incluir:
 
 ---
 
-## Directorios del proyecto:
+## Directorios:
+
 ```powershell
 D:.
+├───.vscode
+├───db-educatec
+├───educatec-proyecto
+│   └───src
+│       └───educatec
+│           ├───datos
+│           │   ├───dao
+│           │   └───SQLite
+│           ├───main
+│           ├───modelo
+│           │   ├───dto
+│           │   ├───entidad
+│           │   └───enums
+│           ├───negocio
+│           │   ├───controlador
+│           │   ├───excepcion
+│           │   ├───patrones
+│           │   │   ├───abstractfactory
+│           │   │   ├───adapter
+│           │   │   ├───composite
+│           │   │   ├───decorator
+│           │   │   ├───facade
+│           │   │   ├───observer
+│           │   │   ├───singleton
+│           │   │   └───strategy
+│           │   ├───servicio
+│           │   │   └───impl
+│           │   └───validacion
+│           └───presentacion
+│               ├───frame
+│               ├───modelotabla
+│               ├───panel
+│               └───validacion
+└───lib
+```
+
+---
+
+## Ficheros del proyecto:
+```powershell
+D:.
+│   educatec-proyecto.jar
 │   README.md
+│   RUN.cmd
 │   
+├───.vscode
+│       settings.json
+│       
 ├───db-educatec
 │       db-sqlite-educatec.db
 │       
-└───educatec-proyecto
-    └───src
-        └───educatec
-            ├───datos
-            │   ├───dao
-            │   │       IAlumnoDAO.java
-            │   │       ICarreraDAO.java
-            │   │       IConsultaDAO.java
-            │   │       ICursoDAO.java
-            │   │       IEscrituraDAO.java
-            │   │       IMatriculaDAO.java
-            │   │       INotaDAO.java
-            │   │       IPagoDAO.java
-            │   │       
-            │   ├───impl
-            │   │       AlumnoDAOMemoria.java
-            │   │       BaseMemoriaDAO.java
-            │   │       CarreraDAOMemoria.java
-            │   │       CursoDAOMemoria.java
-            │   │       MatriculaDAOMemoria.java
-            │   │       NotaDAOMemoria.java
-            │   │       PagoDAOMemoria.java
-            │   │       
-            │   └───SQLite
-            │           AlumnoDAOSQLite.java
-            │           CarreraDAOSQLite.java
-            │           ConexionSQLite.java
-            │           CursoDAOSQLite.java
-            │           InicializadorSQLite.java
-            │           MatriculaDAOSQLite.java
-            │           NotaDAOSQLite.java
-            │           PagoDAOSQLite.java
-            │           
-            ├───main
-            │       CargadorDatosPrueba.java
-            │       EducatecMain.java
-            │       
-            ├───modelo
-            │   ├───dto
-            │   │       MatriculaResumenDTO.java
-            │   │       NotaDetalleDTO.java
-            │   │       ReportePensionDTO.java
-            │   │       
-            │   ├───entidad
-            │   │       Alumno.java
-            │   │       Carrera.java
-            │   │       Curso.java
-            │   │       DetalleMatricula.java
-            │   │       Matricula.java
-            │   │       Nota.java
-            │   │       Pago.java
-            │   │       Usuario.java
-            │   │       
-            │   └───enums
-            │           Escala.java
-            │           EstadoMatricula.java
-            │           ModalidadAlumno.java
-            │           Rol.java
-            │           TipoDocumento.java
-            │           TipoEvaluacion.java
-            │           TipoServicio.java
-            │           
-            ├───negocio
-            │   ├───controlador
-            │   │       AlumnoController.java
-            │   │       Controladores.java
-            │   │       CursoController.java
-            │   │       DocumentosController.java
-            │   │       MallaController.java
-            │   │       MatriculaController.java
-            │   │       NotasController.java
-            │   │       PensionController.java
-            │   │       SesionController.java
-            │   │       
-            │   ├───excepcion
-            │   │       MatriculaException.java
-            │   │       NegocioException.java
-            │   │       PagoException.java
-            │   │       
-            │   ├───patrones
-            │   │   ├───abstractfactory
-            │   │   │       Carnet.java
-            │   │   │       Constancia.java
-            │   │   │       Documento.java
-            │   │   │       DocumentoBase.java
-            │   │   │       FabricaDistancia.java
-            │   │   │       FabricaDocumentos.java
-            │   │   │       FabricaPresencial.java
-            │   │   │       FichaMatricula.java
-            │   │   │       
-            │   │   ├───adapter
-            │   │   │       BancoExternoAPI.java
-            │   │   │       PagoBancoAdapter.java
-            │   │   │       ResultadoPago.java
-            │   │   │       ServicioPagoBanco.java
-            │   │   │       
-            │   │   ├───composite
-            │   │   │       Carrera.java
-            │   │   │       ComponenteAcademico.java
-            │   │   │       ComponenteCompuesto.java
-            │   │   │       Curso.java
-            │   │   │       Facultad.java
-            │   │   │       PlanEstudios.java
-            │   │   │       
-            │   │   ├───decorator
-            │   │   │       ComponenteMatricula.java
-            │   │   │       LaboratorioDecorator.java
-            │   │   │       MatriculaBase.java
-            │   │   │       MatriculaDecorator.java
-            │   │   │       TallerDeporteDecorator.java
-            │   │   │       TallerIdiomaDecorator.java
-            │   │   │       
-            │   │   ├───facade
-            │   │   │       MatriculaFacade.java
-            │   │   │       
-            │   │   ├───observer
-            │   │   │       BandejaNotificaciones.java
-            │   │   │       CanalNotificacion.java
-            │   │   │       EventoNota.java
-            │   │   │       ObservadorAlumno.java
-            │   │   │       ObservadorApoderado.java
-            │   │   │       ObservadorNota.java
-            │   │   │       SujetoRegistroNota.java
-            │   │   │       
-            │   │   ├───singleton
-            │   │   │       GestorCicloAcademico.java
-            │   │   │       GestorSesion.java
-            │   │   │       
-            │   │   └───strategy
-            │   │           ContextoPension.java
-            │   │           EstrategiaBecaExcelencia.java
-            │   │           EstrategiaDescuentoHermanos.java
-            │   │           EstrategiaEscalaSocioeconomica.java
-            │   │           EstrategiaPension.java
-            │   │           
-            │   ├───servicio
-            │   │   │   ServicioAlumno.java
-            │   │   │   ServicioAutenticacion.java
-            │   │   │   ServicioCarrera.java
-            │   │   │   ServicioCurso.java
-            │   │   │   ServicioDocumentos.java
-            │   │   │   ServicioMalla.java
-            │   │   │   ServicioMatricula.java
-            │   │   │   ServicioNotas.java
-            │   │   │   ServicioPension.java
-            │   │   │   
-            │   │   └───impl
-            │   │           ServicioAlumnoImpl.java
-            │   │           ServicioAutenticacionImpl.java
-            │   │           ServicioCarreraImpl.java
-            │   │           ServicioCursoImpl.java
-            │   │           ServicioDocumentosImpl.java
-            │   │           ServicioMallaImpl.java
-            │   │           ServicioMatriculaImpl.java
-            │   │           ServicioNotasImpl.java
-            │   │           ServicioPensionImpl.java
-            │   │           
-            │   └───validacion
-            │           ValidadorCupos.java
-            │           ValidadorDeudas.java
-            │           ValidadorMatricula.java
-            │           ValidadorPrerrequisitos.java
-            │           
-            └───presentacion
-                ├───frame
-                │       AlumnosInternalFrame.java
-                │       CursosInternalFrame.java
-                │       DocumentosInternalFrame.java
-                │       LoginFrame.java
-                │       MallaInternalFrame.java
-                │       MatriculaInternalFrame.java
-                │       NotasInternalFrame.java
-                │       PensionesInternalFrame.java
-                │       PrincipalFrame.java
-                │       ReportesInternalFrame.java
-                │       
-                ├───modelotabla
-                │       AlumnoTM.java
-                │       CursoTM.java
-                │       MatriculaTM.java
-                │       ModeloTablaGenerico.java
-                │       NotaTM.java
-                │       PensionTM.java
-                │       
-                ├───panel
-                │       Estilos.java
-                │       Mensajes.java
-                │       PanelComboCarreras.java
-                │       PanelTabla.java
-                │       
-                └───validacion
-                        FiltroEntradaDocumental.java
-                        ValidadorCamposSwing.java
+├───educatec-proyecto
+│   └───src
+│       └───educatec
+│           ├───datos
+│           │   ├───dao
+│           │   │       IAlumnoDAO.java
+│           │   │       ICarreraDAO.java
+│           │   │       IConsultaDAO.java
+│           │   │       ICursoDAO.java
+│           │   │       IEscrituraDAO.java
+│           │   │       IMatriculaDAO.java
+│           │   │       INotaDAO.java
+│           │   │       IPagoDAO.java
+│           │   │       
+│           │   └───SQLite
+│           │           AlumnoDAOSQLite.java
+│           │           CarreraDAOSQLite.java
+│           │           ConexionSQLite.java
+│           │           CursoDAOSQLite.java
+│           │           InicializadorSQLite.java
+│           │           MatriculaDAOSQLite.java
+│           │           NotaDAOSQLite.java
+│           │           PagoDAOSQLite.java
+│           │           PruebaSQLite.java
+│           │           
+│           ├───main
+│           │       CargadorDatosPrueba.java
+│           │       EducatecMain.java
+│           │       
+│           ├───modelo
+│           │   ├───dto
+│           │   │       MatriculaResumenDTO.java
+│           │   │       NotaDetalleDTO.java
+│           │   │       ReportePensionDTO.java
+│           │   │       
+│           │   ├───entidad
+│           │   │       Alumno.java
+│           │   │       Carrera.java
+│           │   │       Curso.java
+│           │   │       DetalleMatricula.java
+│           │   │       Matricula.java
+│           │   │       Nota.java
+│           │   │       Pago.java
+│           │   │       Usuario.java
+│           │   │       
+│           │   └───enums
+│           │           Escala.java
+│           │           EstadoMatricula.java
+│           │           ModalidadAlumno.java
+│           │           Rol.java
+│           │           TipoDocumento.java
+│           │           TipoEvaluacion.java
+│           │           TipoServicio.java
+│           │           
+│           ├───negocio
+│           │   ├───controlador
+│           │   │       AlumnoController.java
+│           │   │       Controladores.java
+│           │   │       CursoController.java
+│           │   │       DocumentosController.java
+│           │   │       MallaController.java
+│           │   │       MatriculaController.java
+│           │   │       NotasController.java
+│           │   │       PensionController.java
+│           │   │       SesionController.java
+│           │   │       
+│           │   ├───excepcion
+│           │   │       MatriculaException.java
+│           │   │       NegocioException.java
+│           │   │       PagoException.java
+│           │   │       
+│           │   ├───patrones
+│           │   │   ├───abstractfactory
+│           │   │   │       Carnet.java
+│           │   │   │       Constancia.java
+│           │   │   │       Documento.java
+│           │   │   │       DocumentoBase.java
+│           │   │   │       FabricaDistancia.java
+│           │   │   │       FabricaDocumentos.java
+│           │   │   │       FabricaPresencial.java
+│           │   │   │       FichaMatricula.java
+│           │   │   │       
+│           │   │   ├───adapter
+│           │   │   │       BancoExternoAPI.java
+│           │   │   │       PagoBancoAdapter.java
+│           │   │   │       ResultadoPago.java
+│           │   │   │       ServicioPagoBanco.java
+│           │   │   │       
+│           │   │   ├───composite
+│           │   │   │       Carrera.java
+│           │   │   │       ComponenteAcademico.java
+│           │   │   │       ComponenteCompuesto.java
+│           │   │   │       Curso.java
+│           │   │   │       Facultad.java
+│           │   │   │       PlanEstudios.java
+│           │   │   │       
+│           │   │   ├───decorator
+│           │   │   │       ComponenteMatricula.java
+│           │   │   │       LaboratorioDecorator.java
+│           │   │   │       MatriculaBase.java
+│           │   │   │       MatriculaDecorator.java
+│           │   │   │       TallerDeporteDecorator.java
+│           │   │   │       TallerIdiomaDecorator.java
+│           │   │   │       
+│           │   │   ├───facade
+│           │   │   │       MatriculaFacade.java
+│           │   │   │       
+│           │   │   ├───observer
+│           │   │   │       BandejaNotificaciones.java
+│           │   │   │       CanalNotificacion.java
+│           │   │   │       EventoNota.java
+│           │   │   │       ObservadorAlumno.java
+│           │   │   │       ObservadorApoderado.java
+│           │   │   │       ObservadorNota.java
+│           │   │   │       SujetoRegistroNota.java
+│           │   │   │       
+│           │   │   ├───singleton
+│           │   │   │       GestorCicloAcademico.java
+│           │   │   │       GestorSesion.java
+│           │   │   │       
+│           │   │   └───strategy
+│           │   │           ContextoPension.java
+│           │   │           EstrategiaBecaExcelencia.java
+│           │   │           EstrategiaDescuentoHermanos.java
+│           │   │           EstrategiaEscalaSocioeconomica.java
+│           │   │           EstrategiaPension.java
+│           │   │           
+│           │   ├───servicio
+│           │   │   │   ServicioAlumno.java
+│           │   │   │   ServicioAutenticacion.java
+│           │   │   │   ServicioCarrera.java
+│           │   │   │   ServicioCurso.java
+│           │   │   │   ServicioDocumentos.java
+│           │   │   │   ServicioMalla.java
+│           │   │   │   ServicioMatricula.java
+│           │   │   │   ServicioNotas.java
+│           │   │   │   ServicioPension.java
+│           │   │   │   
+│           │   │   └───impl
+│           │   │           ServicioAlumnoImpl.java
+│           │   │           ServicioAutenticacionImpl.java
+│           │   │           ServicioCarreraImpl.java
+│           │   │           ServicioCursoImpl.java
+│           │   │           ServicioDocumentosImpl.java
+│           │   │           ServicioMallaImpl.java
+│           │   │           ServicioMatriculaImpl.java
+│           │   │           ServicioNotasImpl.java
+│           │   │           ServicioPensionImpl.java
+│           │   │           
+│           │   └───validacion
+│           │           ValidadorCupos.java
+│           │           ValidadorDeudas.java
+│           │           ValidadorMatricula.java
+│           │           ValidadorPrerrequisitos.java
+│           │           
+│           └───presentacion
+│               ├───frame
+│               │       AlumnosInternalFrame.java
+│               │       CursosInternalFrame.java
+│               │       DocumentosInternalFrame.java
+│               │       LoginFrame.java
+│               │       MallaInternalFrame.java
+│               │       MatriculaInternalFrame.java
+│               │       NotasInternalFrame.java
+│               │       PensionesInternalFrame.java
+│               │       PrincipalFrame.java
+│               │       ReportesInternalFrame.java
+│               │       
+│               ├───modelotabla
+│               │       AlumnoTM.java
+│               │       CursoTM.java
+│               │       MatriculaTM.java
+│               │       ModeloTablaGenerico.java
+│               │       NotaTM.java
+│               │       PensionTM.java
+│               │       
+│               ├───panel
+│               │       Estilos.java
+│               │       Mensajes.java
+│               │       PanelComboCarreras.java
+│               │       PanelTabla.java
+│               │       
+│               └───validacion
+│                       FiltroEntradaDocumental.java
+│                       ValidadorCamposSwing.java
+│                       
+└───lib
+        sqlite-jdbc-3.54.1.0.jar
 ```
 ---
 
