@@ -22,6 +22,10 @@ public final class InicializadorSQLite {
     }
 
     public static void inicializar() {
+        System.out.println(
+    "BASE DE DATOS UTILIZADA: "
+    + ConexionSQLite.obtenerRutaBaseDatos()
+);
         try (Connection conexion = ConexionSQLite.obtenerConexion()) {
 
             for (String tabla : TABLAS) {

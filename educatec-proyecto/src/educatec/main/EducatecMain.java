@@ -99,9 +99,7 @@ public final class EducatecMain {
                     UIManager.getCrossPlatformLookAndFeelClassName()
             );
         } catch (Exception ignorada) {
-            System.err.println(
-                    "Se usará la apariencia por defecto."
-            );
+            System.err.println("Se usará la apariencia por defecto.");
         }
 
         Font fuente = new Font("SansSerif", Font.PLAIN, 13);
@@ -115,7 +113,7 @@ public final class EducatecMain {
 
     private static Controladores ensamblar() {
 
-        // Verificar que existan las tablas de la base de datos
+        // Inicializar la base de datos
         InicializadorSQLite.inicializar();
 
         // Conectar los DAO con SQLite
@@ -125,6 +123,13 @@ public final class EducatecMain {
         IMatriculaDAO matriculaDAO = new MatriculaDAOSQLite();
         INotaDAO notaDAO = new NotaDAOSQLite();
         IPagoDAO pagoDAO = new PagoDAOSQLite();
+
+        // Cargar datos de prueba
+        CargadorDatosPrueba.cargarCatalogos(
+                carreraDAO,
+                cursoDAO,
+                alumnoDAO
+        );
 
         ContextoPension contextoPension = new ContextoPension();
 
@@ -145,10 +150,13 @@ public final class EducatecMain {
 
         MatriculaFacade facade = new MatriculaFacade(
                 new ValidadorPrerrequisitos(
-                        matriculaDAO, notaDAO, cursoDAO
+                        matriculaDAO,
+                        notaDAO,
+                        cursoDAO
                 ),
                 new ValidadorCupos(
-                        matriculaDAO, CUPO_MAXIMO_POR_CURSO
+                        matriculaDAO,
+                        CUPO_MAXIMO_POR_CURSO
                 ),
                 new ValidadorDeudas(matriculaDAO),
                 contextoPension,
@@ -177,12 +185,16 @@ public final class EducatecMain {
 
         ServicioAlumno servicioAlumno =
                 new ServicioAlumnoImpl(
-                        alumnoDAO, carreraDAO, matriculaDAO
+                        alumnoDAO,
+                        carreraDAO,
+                        matriculaDAO
                 );
 
         ServicioCurso servicioCurso =
                 new ServicioCursoImpl(
-                        cursoDAO, carreraDAO, matriculaDAO
+                        cursoDAO,
+                        carreraDAO,
+                        matriculaDAO
                 );
 
         ServicioMatricula servicioMatricula =
@@ -209,7 +221,8 @@ public final class EducatecMain {
 
         ServicioPension servicioPension =
                 new ServicioPensionImpl(
-                        alumnoDAO, contextoPension
+                        alumnoDAO,
+                        contextoPension
                 );
 
         ServicioDocumentos servicioDocumentos =
@@ -225,12 +238,26 @@ public final class EducatecMain {
                 );
 
         ServicioMalla servicioMalla =
-                new ServicioMallaImpl(carreraDAO, cursoDAO);
+                new ServicioMallaImpl(
+                        carreraDAO,
+                        cursoDAO
+                );
+
+        // Cargar matrícula de demostración
+        CargadorDatosPrueba.cargarMatriculaDemo(
+                servicioMatricula
+        );
 
         return new Controladores(
                 new SesionController(servicioAutenticacion),
-                new AlumnoController(servicioAlumno, servicioCarrera),
-                new CursoController(servicioCurso, servicioCarrera),
+                new AlumnoController(
+                        servicioAlumno,
+                        servicioCarrera
+                ),
+                new CursoController(
+                        servicioCurso,
+                        servicioCarrera
+                ),
                 new MatriculaController(
                         servicioMatricula,
                         servicioAlumno,
@@ -239,7 +266,8 @@ public final class EducatecMain {
                 new NotasController(servicioNotas),
                 new PensionController(servicioPension),
                 new DocumentosController(
-                        servicioDocumentos, servicioAlumno
+                        servicioDocumentos,
+                        servicioAlumno
                 ),
                 new MallaController(servicioMalla)
         );

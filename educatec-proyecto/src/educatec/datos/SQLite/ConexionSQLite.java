@@ -1,13 +1,3 @@
-// dado que no quiero romper nada, ya de por si estoy haciendo cambios bastante grandes para implementar la DB...
-// lo que hare sera dejar que este archivo se encarge de lo critico para la db, porque sino tendremos que cada dao va a
-// crear sus propias conexciones, cosa de ademas de insegura es impractica...
-
-// haré algo como:
-// 1. especificar la ubicación del archivo .db.                 (listo)
-// 2. abrir conexiones JDBC.                                    (listo)
-// 3. configurar las opciones necesarias de SQLite.             (listo)
-// 4. centralizar la creación de conexiones.                    (pendiente)
-
 package educatec.datos.SQLite;
 
 import java.nio.file.Files;
@@ -25,16 +15,35 @@ public final class ConexionSQLite {
                  .toAbsolutePath()
                  .normalize();
 
-    // ubicacion de fichero
-    private static final Path RUTA_BASE_DATOS =
-            DIRECTORIO_PROYECTO
-                    .resolve("db-educatec")
-                    .resolve("db-sqlite-educatec.db");
+    // ubicacion del fichero: se busca hacia arriba desde la carpeta de trabajo
+    private static final Path RUTA_BASE_DATOS = localizarBaseDatos();
 
     private static final String URL =
             "jdbc:sqlite:" + RUTA_BASE_DATOS;
 
     private ConexionSQLite() {} // NO TOCAR
+
+    // Sube de carpeta en carpeta hasta encontrar db-educatec/db-sqlite-educatec.db
+    // Así funciona aunque se ejecute desde educatec-proyecto/ u otra subcarpeta.
+    private static Path localizarBaseDatos() {
+        Path actual = DIRECTORIO_PROYECTO;
+
+        while (actual != null) {
+            Path candidata = actual
+                    .resolve("db-educatec")
+                    .resolve("db-sqlite-educatec.db");
+
+            if (Files.isRegularFile(candidata)) {
+                return candidata;
+            }
+            actual = actual.getParent();
+        }
+
+        // si no la encuentra, deja la ruta por defecto para que el error sea claro
+        return DIRECTORIO_PROYECTO
+                .resolve("db-educatec")
+                .resolve("db-sqlite-educatec.db");
+    }
 
     // conexion a la db, esto debe usar cada DAO
     public static Connection obtenerConexion()
@@ -60,7 +69,7 @@ public final class ConexionSQLite {
         }
     }
 
-    // apra evitar errores de directorio.
+    // para evitar errores de directorio.
     private static void verificarArchivoBaseDatos()
             throws SQLException {
 
@@ -68,6 +77,7 @@ public final class ConexionSQLite {
             throw new SQLException(
                     "No se encontró la base de datos en: "
                     + RUTA_BASE_DATOS
+                    + " (directorio de trabajo: " + DIRECTORIO_PROYECTO + ")"
             );
         }
 
